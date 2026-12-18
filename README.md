@@ -31,7 +31,7 @@ Plataforma web para la gestión de barberías que permite a los clientes consult
 
 - **Diseño UI/UX:** Estilo minimalista claro (fondo crema, verde oliva como color de acento, esquinas redondeadas), pensado para escritorio y adaptable a pantallas pequeñas.
 - **Frontend:** React + TypeScript.
-- **Backend:** Django REST Framework o FastAPI con API REST documentada en OpenAPI.
+- **Backend:** FastAPI con API REST documentada en OpenAPI (`/docs`).
 - **Base de datos:** PostgreSQL.
 - **Visión por computador:** Detección de *landmarks* faciales + clasificador de forma de rostro + motor de reglas para sugerencia de cortes, siguiendo el enfoque de Alzahrani et al. (2021).
 - **Despliegue previsto:** Docker, frontend en Vercel o Netlify y backend en un servicio web.
@@ -119,6 +119,53 @@ Plataforma web para la gestión de barberías que permite a los clientes consult
 - El código está en el repositorio y pasa las pruebas básicas.
 - Se verificó con datos de ejemplo y se documentó en el `README.md`.
 - En las historias con cámara, el consentimiento se muestra antes de activarla.
+
+---
+
+## Ejecución local
+
+### Con Docker Compose (PostgreSQL + Backend + Frontend)
+
+```bash
+docker compose up --build
+```
+
+- Frontend: `http://localhost:5173`
+- Backend API / Swagger OpenAPI: `http://localhost:8000/docs`
+
+### Sin Docker (desarrollo rápido con SQLite)
+
+**Backend:**
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate   # En Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+**Frontend:**
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+**Pruebas del backend:**
+```bash
+cd backend
+pytest -v
+```
+
+### Cuentas de ejemplo (HU-01)
+
+Al iniciar el backend se cargan automáticamente tres cuentas de prueba (contraseña para todas: `FaceCut123!`):
+
+| Rol | Correo |
+| :--- | :--- |
+| Cliente | `cliente@facecut.demo` |
+| Barbero | `barbero@facecut.demo` |
+| Administrador | `admin@facecut.demo` |
 
 ---
 
