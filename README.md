@@ -1,127 +1,111 @@
 # FaceCut
 
-Plataforma web para la gestión de barberías que permite a los clientes consultar servicios, reservar citas y recibir recomendaciones personalizadas de cortes de cabello según la forma de su rostro. Incluye un sitio web para clientes y un panel de gestión para barberos y administradores.
+Recomendador web de cortes según la forma del rostro, con un probador virtual como etapa posterior. El usuario carga una foto o usa su cámara, recibe estilos sugeridos y podrá comparar cómo se vería un corte elegido.
 
-> **Estado del proyecto:** En desarrollo (fase inicial). El nombre *FaceCut* es provisional.
+## Alcance del producto
 
----
+- **Etapa 1, sprints 1–4:** base web, consentimiento, captura, landmarks, datos, clasificador y recomendador.
+- **Etapa 2, sprints 5–6:** servicio de probador virtual basado en HairFastGAN y galería de referencias con licencia.
+- **Cierre, sprint 7:** pruebas, despliegue y documentación.
+- **Fuera de alcance:** reservas y agenda, pagos, cuentas y gestión de varias barberías.
 
-## Funcionalidades principales
+## Prototipo disponible
 
-### Clientes
-- Registro e inicio de sesión con autenticación por roles.
-- Consulta de catálogo de servicios, precios, duración y portafolio de barberos.
-- Reserva de citas paso a paso (servicio, barbero, fecha y hora disponibles), con opción de cancelar o reprogramar.
-- Análisis de forma de rostro mediante cámara del navegador o subida de foto (ovalado, redondo, cuadrado, alargado, corazón).
-- Recomendación de cortes de cabello con explicación y reserva directa desde la sugerencia.
-- Recordatorios de cita por correo o WhatsApp, valoraciones y control de privacidad (consentimiento y borrado de datos).
+La versión actual incluye la landing, el diseño minimalista claro (crema `#F6F4EF`, verde oliva `#3D5A47`), carga de foto, captura con cámara y consentimiento antes de abrir cualquiera de las dos opciones. La imagen se mantiene en el navegador, no se envía al servidor y se quita al cerrar la página o pulsar «Quitar foto».
 
-### Barberos
-- Calendario semanal de citas y marcado de citas como atendidas.
-- Historial de cortes y notas por cliente.
+### Organización del frontend
 
-### Administradores
-- Panel de administración con menú lateral, tablas y filtros.
-- Gestión de servicios, precios, duración, barberos, horarios, días libres y citas.
-- Dashboard de métricas (ingresos, servicios más pedidos y horas pico).
+```text
+frontend/
+├── index.html             # Estructura semántica y contenido de la página
+├── styles.css             # Tokens visuales, componentes y responsive
+├── assets/
+│   └── retrato-facecut.png
+└── src/
+    ├── main.js            # Punto de entrada y composición
+    ├── consent.js         # Diálogo y decisión de consentimiento
+    └── photo-capture.js   # Carga, vista previa y ciclo de vida de cámara
+```
 
----
+La interfaz está separada por responsabilidades y no necesita código inline ni dependencias para el prototipo. La arquitectura React + TypeScript sigue siendo la dirección objetivo antes de añadir el clasificador y el recomendador; esta base conserva la ejecución local sencilla mientras se consolida el diseño.
 
-## Decisiones de diseño y arquitectura
+### Ejecutar localmente
 
-- **Diseño UI/UX:** Estilo minimalista claro (fondo crema, verde oliva como color de acento, esquinas redondeadas), pensado para escritorio y adaptable a pantallas pequeñas.
-- **Frontend:** React + TypeScript.
-- **Backend:** Django REST Framework o FastAPI con API REST documentada en OpenAPI.
-- **Base de datos:** PostgreSQL.
-- **Visión por computador:** Detección de *landmarks* faciales + clasificador de forma de rostro + motor de reglas para sugerencia de cortes, siguiendo el enfoque de Alzahrani et al. (2021).
-- **Despliegue previsto:** Docker, frontend en Vercel o Netlify y backend en un servicio web.
+Necesitas Python 3.10 o superior. Desde la carpeta del proyecto:
 
----
+```powershell
+python backend/server.py
+```
 
-## Privacidad y consentimiento
+Abre [http://localhost:8000](http://localhost:8000). Mantén la terminal abierta. El acceso a la cámara funciona en `localhost` y requiere permiso del navegador.
 
-- Se solicita consentimiento explícito antes de activar la cámara del navegador o procesar una fotografía.
-- Las imágenes no se almacenan sin autorización del cliente.
-- El usuario puede eliminar sus fotos y datos personales desde su cuenta.
+> El reconocimiento facial, las recomendaciones y el probador virtual todavía no están implementados. El prototipo no conserva la aceptación entre sesiones ni transmite fotos.
 
----
+## Backlog y sprints
 
-## Plan de sprints
+Se propone una duración de dos semanas por sprint (14 semanas en total). Los puntos son relativos y se ajustarán al validar el trabajo.
 
-| Sprint | Objetivo | Historias / Tareas |
-| :--- | :--- | :--- |
-| **S1** | Base del sistema: diseño, datos, autenticación, catálogo y barberos | HU-01, HU-02, HU-03, TT-01, TT-02 |
-| **S2** | Reserva y gestión de citas | HU-04, HU-05 |
-| **S3** | Agenda, historial y panel de administración | HU-06, HU-07, HU-08, TT-03 |
-| **S4** | Análisis de rostro y recomendación | HU-09, HU-10, HU-11, HU-12, TT-04 |
-| **S5** | Integración, dashboard y recordatorios | HU-13, HU-14, HU-15, HU-16 |
-| **S6** | Pulido, pruebas con usuarios y despliegue | HU-17, HU-18, HU-19, TT-05, TT-06, TT-07 |
+| Sprint | Objetivo | Entregable | Historias y tareas |
+|---|---|---|---|
+| S1 | Base del proyecto | Landing, captura con consentimiento y spike del probador | HU-01, HU-02, HU-08; TT-01, TT-02, TT-09 |
+| S2 | Detección facial y datos | Landmarks y dataset organizado | HU-03, TT-03 |
+| S3 | Clasificador | Modelo de forma de rostro evaluado | HU-04, TT-04 |
+| S4 | Recomendador completo | De la foto a cortes sugeridos; cierre de Etapa 1 | HU-05, HU-06, HU-07, HU-09, HU-10, HU-11 |
+| S5 | Servicio del probador | API de inferencia con HairFast y galería licenciada | HU-12, HU-13, TT-05 |
+| S6 | Integración del probador | Probar el corte desde la sugerencia, antes/después | HU-14, HU-15, HU-16, HU-17 |
+| S7 | Cierre | Pruebas, despliegue y documentación | TT-06, TT-07, TT-08 |
 
----
+### Épica A · Base y diseño
 
-## Backlog del producto
+**HU-08 · Landing y diseño base** — Alta · S1 · 5 pts  
+Como usuario, quiero una página de inicio clara y consistente con el diseño B para entender qué hace FaceCut.
 
-### Prioridad alta (MVP)
+- Muestra la propuesta de valor y un botón visible «Analizar mi rostro».
+- Usa crema `#F6F4EF`, verde oliva `#3D5A47`, Manrope para títulos e Inter para texto.
+- Se adapta a pantallas pequeñas y conserva buen contraste.
+- Los controles funcionan con teclado.
+- Incluye componentes visuales base y rutas principales.
 
-| ID | Épica | Historia de usuario | Sprint | Pts |
-| :--- | :--- | :--- | :---: | :---: |
-| HU-01 | Autenticación y roles | Registrarse e iniciar sesión con permisos según rol (cliente, barbero, administrador). | S1 | 5 |
-| HU-02 | Catálogo | Gestionar servicios, precios y duración. | S1 | 3 |
-| HU-03 | Barberos | Registrar barberos con sus horarios y días libres. | S1 | 5 |
-| HU-04 | Reserva de citas | Elegir servicio, barbero, fecha y hora disponibles y confirmar la cita en pasos. | S2 | 8 |
-| HU-05 | Gestión de citas | Cancelar o reprogramar citas (cliente) y ver/modificar cualquier cita (administrador). | S2 | 5 |
-| HU-06 | Agenda del barbero | Ver calendario semanal y marcar citas como atendidas. | S3 | 5 |
-| HU-07 | Clientes e historial | Consultar el historial de cortes y notas de un cliente. | S3 | 5 |
-| HU-08 | Panel de administración | Gestionar el negocio desde un panel con menú lateral, tablas y filtros. | S3 | 5 |
-| HU-09 | Consentimiento y privacidad | Aceptar el uso de cámara y foto antes del análisis sin guardar sin permiso. | S4 | 3 |
-| HU-10 | Captura de imagen | Usar la cámara del navegador o subir una foto para analizar el rostro. | S4 | 5 |
-| HU-11 | Forma de rostro | Detectar la forma del rostro (ovalado, redondo, cuadrado, alargado, corazón). | S4 | 13 |
-| HU-12 | Sugerencias de corte | Ver cortes recomendados para la forma de rostro con una breve explicación. | S4 | 8 |
-| HU-13 | Reservar desde la recomendación | Reservar directamente el corte sugerido con un barbero disponible. | S5 | 5 |
+### Épica B · Captura y privacidad
 
-### Prioridad media
+**HU-01 · Consentimiento y privacidad** — Alta · S1 · 3 pts  
+Como usuario, quiero aceptar el uso de la cámara o de mi foto antes del análisis, y que no se guarde sin mi permiso.
 
-| ID | Épica | Historia de usuario | Sprint | Pts |
-| :--- | :--- | :--- | :---: | :---: |
-| HU-14 | Dashboard | Ver ingresos, servicios más pedidos y horas pico. | S5 | 8 |
-| HU-15 | Recordatorios | Recibir recordatorios de cita por correo o WhatsApp. | S5 | 5 |
-| HU-16 | Borrado de datos | Eliminar fotos y datos desde la cuenta del cliente. | S5 | 3 |
-| HU-17 | Valoraciones | Calificar el servicio y al barbero. | S6 | 3 |
-| HU-18 | Portafolio de barberos | Ver trabajos anteriores de cada barbero. | S6 | 5 |
-| HU-19 | Corrección del modelo | Confirmar o corregir la forma de rostro detectada para mejorar el sistema. | S6 | 5 |
+- Antes de abrir cámara o selector de foto, explica para qué se usará la imagen y cuánto tiempo se conserva.
+- Sin aceptación, no se abre cámara ni selector ni se procesa la imagen.
+- Aclara que el resultado es una recomendación aproximada.
+- Registra solo el consentimiento necesario, sin datos personales innecesarios.
+- Revisar los requisitos aplicables de la Ley de Protección de Datos Personales de Perú.
 
-### Prioridad baja (mejoras futuras)
+**HU-02 · Captura de imagen** — S1 · criterios por definir.  
+Permitir una foto de frente mediante archivo o cámara, validar tipo y tamaño, mostrar una vista previa y permitir quitarla.
 
-| ID | Épica | Historia de usuario | Sprint | Pts |
-| :--- | :--- | :--- | :---: | :---: |
-| HU-20 | Pagos | Pagar un adelanto en línea para asegurar la cita. | Futuro | 8 |
-| HU-21 | Fidelización | Acumular puntos por visitas frecuentes. | Futuro | 5 |
-| HU-22 | Probador virtual | Ver cómo quedaría un corte mediante modelo generativo (demo aparte). | Futuro | 13 |
-| HU-23 | Inventario | Controlar productos y stock de la barbería. | Futuro | 5 |
+### Historias para completar en refinamiento
 
-### Tareas técnicas transversales
+El backlog recibido enumera, pero no incluye el detalle de aceptación, de estas historias. Se completarán antes de estimarlas como tareas listas:
 
-| ID | Tarea técnica | Sprint |
-| :--- | :--- | :---: |
-| TT-01 | Diseño del modelo de datos y API REST documentada (OpenAPI). | S1 |
-| TT-02 | Sistema de diseño en React + TypeScript (minimalista claro, verde oliva). | S1 |
-| TT-03 | Conseguir y organizar dataset de formas de rostro; validar etiquetas con un barbero. | S3–S4 |
-| TT-04 | Entrenar y evaluar el clasificador (exactitud, matriz de confusión) y definir reglas de recomendación. | S4 |
-| TT-05 | Pruebas básicas del backend y del flujo de reserva. | S6 |
-| TT-06 | Despliegue con Docker (frontend en Vercel o Netlify, backend en servicio web). | S6 |
-| TT-07 | README, capturas y video demo en GitHub. | S6 |
+- **HU-03:** detección de landmarks faciales y organización de datos.
+- **HU-04:** clasificador geométrico/CNN de forma de rostro y evaluación.
+- **HU-05–HU-07, HU-09–HU-11:** resultados del análisis, recomendaciones, explicaciones, selección y flujo completo.
+- **HU-12–HU-17:** generación, integración, controles y comparación del probador virtual.
 
----
+## Arquitectura objetivo
 
-## Criterios de terminado (Definition of Done)
+- **Frontend:** React + TypeScript, escritorio primero y adaptable.
+- **API:** FastAPI (la decisión frente a Django REST queda por confirmar).
+- **Datos:** PostgreSQL para metadatos estrictamente necesarios; no almacenar imágenes por defecto.
+- **Visión:** landmarks con MediaPipe o dlib; clasificación geométrica y CNN con métricas y evaluación.
+- **Probador virtual:** evaluar HairFastGAN (NeurIPS 2024), GPU, tiempos y licencias de las referencias antes de integrar.
+- **Despliegue:** contenedores y servicio compatible con GPU para inferencia si la evaluación lo justifica.
 
-- La historia funciona en el navegador y se visualiza correctamente en escritorio y pantalla pequeña.
-- El código está en el repositorio y pasa las pruebas básicas.
-- Se verificó con datos de ejemplo y se documentó en el `README.md`.
-- En las historias con cámara, el consentimiento se muestra antes de activarla.
+## Privacidad y límites
 
----
+El prototipo no persiste imágenes ni consentimiento y el servidor local solo entrega la página estática. La detección, el almacenamiento del consentimiento y cualquier envío a una API requerirán especificar finalidad, retención, eliminación, controles de acceso y base legal antes de activarse.
 
-## Referencias
+## Criterios de terminado
 
-- Alzahrani et al. (2021) — Enfoque base para clasificación de forma de rostro y motor de reglas de recomendación de cortes.
+- Criterios de aceptación revisados y demostrables.
+- Flujo verificado en escritorio y móvil.
+- Procesamiento de imágenes y consentimiento documentados.
+- Clasificador evaluado con datos separados y métricas por clase antes de presentarlo como recomendación.
+- Dependencias y licencias de modelos, datasets y fotos registradas.
