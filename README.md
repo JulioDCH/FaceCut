@@ -6,12 +6,14 @@ Recomendador de cortes según la forma del rostro con probador virtual como segu
 
 **Sprint 1 completado:** landing responsive, diseño base, consentimiento antes de acceder a fotos/cámara, captura local y spike documental de HairFastGAN. La captura funciona, pero el reconocimiento facial, la clasificación, las recomendaciones y el probador aún no están conectados.
 
+**Sprint 2 en curso:** HU-03 ya detecta landmarks faciales localmente en el navegador con MediaPipe Face Landmarker. TT-03 tiene una estructura y manifiesto de dataset documentados, sin imágenes externas incorporadas. La forma del rostro todavía no se clasifica; corresponde al Sprint 3.
+
 ## Tecnologías
 
 - Frontend: React, TypeScript, Vite y CSS.
 - Backend de siguientes etapas: FastAPI (decisión inicial para este proyecto).
 - Persistencia futura: PostgreSQL, solo para metadatos con finalidad definida.
-- Visión prevista: comparar MediaPipe y dlib para landmarks; clasificador geométrico/CNN.
+- Visión: MediaPipe Face Landmarker para landmarks locales; clasificador geométrico/CNN en Sprint 3.
 - Probador previsto: HairFastGAN en un entorno Linux con GPU NVIDIA y CUDA/cuDNN.
 - Diseño: crema `#F6F4EF`, verde oliva `#3D5A47`, Manrope e Inter.
 
@@ -35,13 +37,16 @@ frontend/
 ├── src/
 │   ├── components/
 │   │   ├── ConsentDialog.tsx    # Modal y control del consentimiento
-│   │   └── PhotoCapture.tsx     # Selección, vista previa y cámara
+│   │   ├── LandmarkOverlay.tsx  # Visualización de puntos faciales
+│   │   └── PhotoCapture.tsx     # Selección, vista previa, cámara y análisis
+│   ├── services/
+│   │   └── faceLandmarker.ts    # Carga y ejecución local de MediaPipe
 │   ├── App.tsx                  # Composición de la landing
 │   ├── main.tsx                 # Entrada de React
 │   └── styles.css               # Sistema visual y responsive
 ├── package.json / package-lock.json
 └── vite.config.ts
-docs/                            # Arquitectura inicial y spike de HairFastGAN
+docs/                            # Arquitectura, datasets y spike de HairFastGAN
 ```
 
 ## Privacidad en el prototipo

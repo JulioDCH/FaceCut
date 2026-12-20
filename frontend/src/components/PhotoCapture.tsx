@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import type { NormalizedLandmark } from "@mediapipe/tasks-vision";
 import { ConsentDialog } from "./ConsentDialog";
+import { LandmarkOverlay } from "./LandmarkOverlay";
+import { detectFaceLandmarks } from "../services/faceLandmarker";
 
 const MAX_IMAGE_SIZE = 12 * 1024 * 1024;
 const SUPPORTED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -8,11 +11,14 @@ type PendingAction = "upload" | "camera" | null;
 export function PhotoCapture() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
   const [status, setStatus] = useState("");
+  const [landmarks, setLandmarks] = useState<NormalizedLandmark[] | null>(null);
+  const [analyzing, setAnalyzing] = useState(false);
 
   useEffect(() => {
     if (!cameraStream || !videoRef.current) return;
@@ -74,6 +80,7 @@ export function PhotoCapture() {
     }
 
     setCameraStream(null);
+    setLandmarks(null);
     setPhotoUrl(URL.createObjectURL(file));
     setStatus("Foto lista para analizar. La imagen sigue solo en esta sesión.");
   }
@@ -90,6 +97,7 @@ export function PhotoCapture() {
     canvas.height = video.videoHeight;
     canvas.getContext("2d")?.drawImage(video, 0, 0);
     setPhotoUrl(canvas.toDataURL("image/jpeg", 0.88));
+    setLandmarks(null);
     setCameraStream(null);
     setStatus("Foto capturada. La imagen sigue solo en esta sesión.");
   }
@@ -97,9 +105,35 @@ export function PhotoCapture() {
   function removePhoto() {
     if (photoUrl?.startsWith("blob:")) URL.revokeObjectURL(photoUrl);
     setPhotoUrl(null);
+    setLandmarks(null);
     setCameraStream(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
     setStatus("Foto quitada de esta sesión.");
+  }
+
+  async function analyzePhoto() {
+    const image = imageRef.current;
+    if (!image?.complete || image.naturalWidth === 0) {
+      setStatus("Espera a que termine de cargar la foto y vuelve a intentarlo.");
+      return;
+    }
+
+    setAnalyzing(true);
+    setLandmarks(null);
+    setStatus("Detectando puntos faciales en este dispositivo…");
+    try {
+      const detected = await detectFaceLandmarks(image);
+      if (!detected) {
+        setStatus("No encontramos un rostro claro. Prueba una foto frontal, bien iluminada y sin el rostro cubierto.");
+        return;
+      }
+      setLandmarks(detected);
+      setStatus(`Detectamos ${detected.length} puntos faciales. El procesamiento se realizó en este dispositivo.`);
+    } catch {
+      setStatus("No se pudo cargar el detector facial. Revisa tu conexión e inténtalo de nuevo.");
+    } finally {
+      setAnalyzing(false);
+    }
   }
 
   return (
@@ -137,7 +171,12 @@ export function PhotoCapture() {
 
       {(photoUrl || cameraStream) && (
         <div className="preview-panel">
-          {photoUrl && <img src={photoUrl} alt="Vista previa de tu foto seleccionada" />}
+          {photoUrl && (
+            <div className="image-stage">
+              <img ref={imageRef} src={photoUrl} alt="Vista previa de tu foto seleccionada" />
+              {landmarks && imageRef.current && <LandmarkOverlay image={imageRef.current} landmarks={landmarks} />}
+            </div>
+          )}
           <video ref={videoRef} autoPlay playsInline muted hidden={!cameraStream} />
           <div className="preview-actions">
             {cameraStream && (
@@ -146,12 +185,8 @@ export function PhotoCapture() {
               </button>
             )}
             {photoUrl && (
-              <button
-                className="button button-primary"
-                type="button"
-                onClick={() => setStatus("La foto está lista. El análisis facial se incorporará en la siguiente etapa.")}
-              >
-                Continuar con esta foto
+              <button className="button button-primary" type="button" onClick={() => void analyzePhoto()} disabled={analyzing}>
+                {analyzing ? "Analizando…" : landmarks ? "Volver a detectar rostro" : "Detectar puntos faciales"}
               </button>
             )}
             <button className="button button-secondary" type="button" onClick={removePhoto}>
@@ -162,7 +197,7 @@ export function PhotoCapture() {
       )}
 
       <p className="privacy-note">
-        🔒 Tu imagen se procesa en esta sesión y no se guarda. Antes de abrir la cámara o seleccionar una foto, te explicaremos el uso.
+        Tu imagen se procesa en esta sesión y no se guarda. Antes de abrir la cámara o seleccionar una foto, te explicaremos el uso.
       </p>
       <div className="next-steps">
         <strong>Lo que sigue:</strong> detectaremos puntos faciales, estimaremos la forma del rostro y mostraremos cortes sugeridos. El resultado será una recomendación aproximada, no un diagnóstico. El probador virtual llegará en una etapa posterior.
