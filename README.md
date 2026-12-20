@@ -1,111 +1,77 @@
 # FaceCut
 
-Recomendador web de cortes según la forma del rostro, con un probador virtual como etapa posterior. El usuario carga una foto o usa su cámara, recibe estilos sugeridos y podrá comparar cómo se vería un corte elegido.
+Recomendador de cortes según la forma del rostro con probador virtual como segunda etapa. La persona carga una foto o usa la cámara, recibe estilos sugeridos y podrá previsualizar el corte elegido.
 
-## Alcance del producto
+## Estado
 
-- **Etapa 1, sprints 1–4:** base web, consentimiento, captura, landmarks, datos, clasificador y recomendador.
-- **Etapa 2, sprints 5–6:** servicio de probador virtual basado en HairFastGAN y galería de referencias con licencia.
-- **Cierre, sprint 7:** pruebas, despliegue y documentación.
-- **Fuera de alcance:** reservas y agenda, pagos, cuentas y gestión de varias barberías.
+**Sprint 1 completado:** landing responsive, diseño base, consentimiento antes de acceder a fotos/cámara, captura local y spike documental de HairFastGAN. La captura funciona, pero el reconocimiento facial, la clasificación, las recomendaciones y el probador aún no están conectados.
 
-## Prototipo disponible
+## Tecnologías
 
-La versión actual incluye la landing, el diseño minimalista claro (crema `#F6F4EF`, verde oliva `#3D5A47`), carga de foto, captura con cámara y consentimiento antes de abrir cualquiera de las dos opciones. La imagen se mantiene en el navegador, no se envía al servidor y se quita al cerrar la página o pulsar «Quitar foto».
+- Frontend: React, TypeScript, Vite y CSS.
+- Backend de siguientes etapas: FastAPI (decisión inicial para este proyecto).
+- Persistencia futura: PostgreSQL, solo para metadatos con finalidad definida.
+- Visión prevista: comparar MediaPipe y dlib para landmarks; clasificador geométrico/CNN.
+- Probador previsto: HairFastGAN en un entorno Linux con GPU NVIDIA y CUDA/cuDNN.
+- Diseño: crema `#F6F4EF`, verde oliva `#3D5A47`, Manrope e Inter.
 
-### Organización del frontend
+## Ejecutar
+
+Requisitos: Node.js compatible con Vite y npm.
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Abre la URL que muestra Vite (normalmente `http://localhost:5173`). Para una compilación de producción local: `npm run build`; para revisar tipos: `npm run typecheck`.
+
+## Estructura
 
 ```text
 frontend/
-├── index.html             # Estructura semántica y contenido de la página
-├── styles.css             # Tokens visuales, componentes y responsive
-├── assets/
-│   └── retrato-facecut.png
-└── src/
-    ├── main.js            # Punto de entrada y composición
-    ├── consent.js         # Diálogo y decisión de consentimiento
-    └── photo-capture.js   # Carga, vista previa y ciclo de vida de cámara
+├── public/assets/               # Imágenes estáticas de la portada
+├── src/
+│   ├── components/
+│   │   ├── ConsentDialog.tsx    # Modal y control del consentimiento
+│   │   └── PhotoCapture.tsx     # Selección, vista previa y cámara
+│   ├── App.tsx                  # Composición de la landing
+│   ├── main.tsx                 # Entrada de React
+│   └── styles.css               # Sistema visual y responsive
+├── package.json / package-lock.json
+└── vite.config.ts
+docs/                            # Arquitectura inicial y spike de HairFastGAN
 ```
 
-La interfaz está separada por responsabilidades y no necesita código inline ni dependencias para el prototipo. La arquitectura React + TypeScript sigue siendo la dirección objetivo antes de añadir el clasificador y el recomendador; esta base conserva la ejecución local sencilla mientras se consolida el diseño.
+## Privacidad en el prototipo
 
-### Ejecutar localmente
+No se accede a la cámara ni al selector de archivos hasta que el usuario acepta el aviso. La foto se queda en memoria del navegador, no se transmite ni se persiste. Al quitarla se libera la vista previa; al salir se detiene la cámara. Se informa que el resultado futuro será orientativo. La aceptación no se registra en un backend porque todavía no existe análisis remoto.
 
-Necesitas Python 3.10 o superior. Desde la carpeta del proyecto:
+## Backlog resumido
 
-```powershell
-python backend/server.py
-```
-
-Abre [http://localhost:8000](http://localhost:8000). Mantén la terminal abierta. El acceso a la cámara funciona en `localhost` y requiere permiso del navegador.
-
-> El reconocimiento facial, las recomendaciones y el probador virtual todavía no están implementados. El prototipo no conserva la aceptación entre sesiones ni transmite fotos.
-
-## Backlog y sprints
-
-Se propone una duración de dos semanas por sprint (14 semanas en total). Los puntos son relativos y se ajustarán al validar el trabajo.
-
-| Sprint | Objetivo | Entregable | Historias y tareas |
+| Sprint | Objetivo | Entregable | Historias / tareas |
 |---|---|---|---|
-| S1 | Base del proyecto | Landing, captura con consentimiento y spike del probador | HU-01, HU-02, HU-08; TT-01, TT-02, TT-09 |
+| S1 | Base del proyecto | Repo, landing, captura con consentimiento y spike HairFastGAN | HU-01, HU-02, HU-08; TT-01, TT-02, TT-09 |
 | S2 | Detección facial y datos | Landmarks y dataset organizado | HU-03, TT-03 |
-| S3 | Clasificador | Modelo de forma de rostro evaluado | HU-04, TT-04 |
-| S4 | Recomendador completo | De la foto a cortes sugeridos; cierre de Etapa 1 | HU-05, HU-06, HU-07, HU-09, HU-10, HU-11 |
-| S5 | Servicio del probador | API de inferencia con HairFast y galería licenciada | HU-12, HU-13, TT-05 |
-| S6 | Integración del probador | Probar el corte desde la sugerencia, antes/después | HU-14, HU-15, HU-16, HU-17 |
-| S7 | Cierre | Pruebas, despliegue y documentación | TT-06, TT-07, TT-08 |
+| S3 | Clasificador | Modelo de rostro evaluado | HU-04, TT-04 |
+| S4 | Recomendador | Flujo de foto a sugerencias; cierre Etapa 1 | HU-05–HU-07, HU-09–HU-11 |
+| S5–S6 | Probador virtual | Servicio e integración HairFastGAN | HU-12–HU-17, TT-05 |
+| S7 | Cierre | Pruebas, despliegue y documentación | TT-06–TT-08 |
 
-### Épica A · Base y diseño
+Las historias posteriores a S1 todavía requieren criterios de aceptación detallados. Ver [arquitectura](docs/architecture.md) y [spike HairFastGAN](docs/spike-hairfastgan.md).
 
-**HU-08 · Landing y diseño base** — Alta · S1 · 5 pts  
-Como usuario, quiero una página de inicio clara y consistente con el diseño B para entender qué hace FaceCut.
+## Fuera de alcance
 
-- Muestra la propuesta de valor y un botón visible «Analizar mi rostro».
-- Usa crema `#F6F4EF`, verde oliva `#3D5A47`, Manrope para títulos e Inter para texto.
-- Se adapta a pantallas pequeñas y conserva buen contraste.
-- Los controles funcionan con teclado.
-- Incluye componentes visuales base y rutas principales.
+Reservas y agenda, pagos, autenticación y cuentas para varias barberías.
 
-### Épica B · Captura y privacidad
+## Entregables de S1
 
-**HU-01 · Consentimiento y privacidad** — Alta · S1 · 3 pts  
-Como usuario, quiero aceptar el uso de la cámara o de mi foto antes del análisis, y que no se guarde sin mi permiso.
+- **HU-08:** landing, llamada a la acción, paleta/tipografía y layout adaptable.
+- **HU-01:** consentimiento antes de cualquier acceso a imagen; imagen de solo sesión.
+- **HU-02:** carga con validación JPG/PNG/WebP, límite de 12 MB, vista previa, quitar imagen y captura con cámara.
+- **TT-01:** arquitectura y contrato API propuesto en `docs/architecture.md`.
+- **TT-02:** React + TypeScript y tokens/componentes base en `src/styles.css`.
+- **TT-09:** spike documental y decisión de viabilidad en `docs/spike-hairfastgan.md`.
 
-- Antes de abrir cámara o selector de foto, explica para qué se usará la imagen y cuánto tiempo se conserva.
-- Sin aceptación, no se abre cámara ni selector ni se procesa la imagen.
-- Aclara que el resultado es una recomendación aproximada.
-- Registra solo el consentimiento necesario, sin datos personales innecesarios.
-- Revisar los requisitos aplicables de la Ley de Protección de Datos Personales de Perú.
-
-**HU-02 · Captura de imagen** — S1 · criterios por definir.  
-Permitir una foto de frente mediante archivo o cámara, validar tipo y tamaño, mostrar una vista previa y permitir quitarla.
-
-### Historias para completar en refinamiento
-
-El backlog recibido enumera, pero no incluye el detalle de aceptación, de estas historias. Se completarán antes de estimarlas como tareas listas:
-
-- **HU-03:** detección de landmarks faciales y organización de datos.
-- **HU-04:** clasificador geométrico/CNN de forma de rostro y evaluación.
-- **HU-05–HU-07, HU-09–HU-11:** resultados del análisis, recomendaciones, explicaciones, selección y flujo completo.
-- **HU-12–HU-17:** generación, integración, controles y comparación del probador virtual.
-
-## Arquitectura objetivo
-
-- **Frontend:** React + TypeScript, escritorio primero y adaptable.
-- **API:** FastAPI (la decisión frente a Django REST queda por confirmar).
-- **Datos:** PostgreSQL para metadatos estrictamente necesarios; no almacenar imágenes por defecto.
-- **Visión:** landmarks con MediaPipe o dlib; clasificación geométrica y CNN con métricas y evaluación.
-- **Probador virtual:** evaluar HairFastGAN (NeurIPS 2024), GPU, tiempos y licencias de las referencias antes de integrar.
-- **Despliegue:** contenedores y servicio compatible con GPU para inferencia si la evaluación lo justifica.
-
-## Privacidad y límites
-
-El prototipo no persiste imágenes ni consentimiento y el servidor local solo entrega la página estática. La detección, el almacenamiento del consentimiento y cualquier envío a una API requerirán especificar finalidad, retención, eliminación, controles de acceso y base legal antes de activarse.
-
-## Criterios de terminado
-
-- Criterios de aceptación revisados y demostrables.
-- Flujo verificado en escritorio y móvil.
-- Procesamiento de imágenes y consentimiento documentados.
-- Clasificador evaluado con datos separados y métricas por clase antes de presentarlo como recomendación.
-- Dependencias y licencias de modelos, datasets y fotos registradas.
+**Privacidad Perú:** el consentimiento actual es una barrera funcional del prototipo, no una evaluación legal completa. El nuevo Reglamento de la Ley N.º 29733, aprobado por D.S. N.º 016-2024-JUS, entró en vigor el 31 de marzo de 2025; revisar el flujo de consentimiento, información, conservación y tratamiento biométrico con la persona responsable antes de desplegar o enviar imágenes a una API.

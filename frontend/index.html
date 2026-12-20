@@ -1,93 +1,17 @@
 <!doctype html>
 <html lang="es">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#F6F4EF" />
     <meta name="description" content="Descubre cortes que complementan tu estilo con FaceCut." />
     <title>FaceCut — Encuentra tu próximo corte</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
-    <link href="/styles.css" rel="stylesheet" />
-    <script type="module" src="/src/main.js"></script>
   </head>
   <body>
-    <header class="site-header">
-      <a class="brand" href="#inicio"><span class="logo" aria-hidden="true">F</span>facecut</a>
-      <a class="nav-link" href="#analizar">Cómo funciona&nbsp; ↘</a>
-    </header>
-
-    <main class="page-shell" id="inicio">
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <div class="eyebrow">Tu estilo empieza contigo</div>
-          <h1 id="hero-title">Encuentra el corte que <span>va contigo.</span></h1>
-          <p>Descubre qué estilos pueden complementar la forma de tu rostro y visualiza un nuevo look antes de decidir.</p>
-          <a class="button button-primary hero-cta" href="#analizar">Analizar mi rostro&nbsp; →</a>
-        </div>
-        <div class="hero-art">
-          <img src="/assets/retrato-facecut.png" alt="Retrato frontal de referencia para FaceCut" />
-          <span class="art-chip chip-top">✦ Recomendado para ti</span>
-          <span class="art-chip chip-bottom">Encuentra tu estilo</span>
-        </div>
-      </section>
-
-      <section class="analysis-section" id="analizar" aria-labelledby="analysis-title">
-        <div class="section-heading">
-          <div>
-            <h2 id="analysis-title">Empecemos con tu foto</h2>
-            <p>Usa una foto de frente, con buena luz y el rostro despejado.</p>
-          </div>
-        </div>
-
-        <div class="capture-panel">
-          <div class="capture-copy">
-            <div class="panel-title">Una foto para conocer tu estilo</div>
-            <div class="panel-description">Puedes elegir una imagen de tu dispositivo o usar tu cámara.</div>
-          </div>
-          <div class="capture-controls">
-            <button class="button button-secondary" id="uploadButton" type="button">↑&nbsp; Subir foto</button>
-            <button class="button button-secondary" id="cameraButton" type="button">◎&nbsp; Usar cámara</button>
-            <input class="visually-hidden" id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" />
-          </div>
-          <p class="status-message" id="statusMessage" role="status" aria-live="polite"></p>
-        </div>
-
-        <div class="preview-panel" id="previewPanel" hidden>
-          <img id="photoPreview" alt="Vista previa de tu foto seleccionada" hidden />
-          <video id="cameraPreview" autoplay playsinline muted hidden></video>
-          <div class="preview-actions">
-            <button class="button button-primary" id="usePhotoButton" type="button">Usar esta foto</button>
-            <button class="button button-secondary" id="removePhotoButton" type="button">Quitar foto</button>
-          </div>
-        </div>
-
-        <p class="privacy-note">🔒 Tu imagen se procesa en esta sesión y no se guarda. Antes de abrir la cámara o seleccionar una foto, te explicaremos el uso.</p>
-        <div class="next-steps"><strong>Lo que sigue:</strong> detectaremos puntos faciales, estimaremos la forma del rostro y mostraremos cortes sugeridos. El resultado será una recomendación aproximada, no un diagnóstico. El probador virtual llegará en una etapa posterior.</div>
-      </section>
-    </main>
-
-    <footer class="site-footer">FaceCut · Una recomendación de estilo hecha para ti</footer>
-
-    <div class="consent-backdrop" id="consentDialog" role="dialog" aria-modal="true" aria-labelledby="consentTitle" hidden>
-      <section class="consent-card">
-        <h2 id="consentTitle">Antes de usar tu imagen</h2>
-        <p>Tu foto se utilizará para preparar una recomendación de cortes según la forma de tu rostro.</p>
-        <ul>
-          <li>Solo se procesa después de que aceptes.</li>
-          <li>Se mantiene en esta sesión y no se guarda ni se envía a un servidor.</li>
-          <li>El resultado será orientativo; tú eliges el estilo que prefieras.</li>
-        </ul>
-        <label class="consent-check">
-          <input type="checkbox" id="consentCheckbox" />
-          <span>Entiendo y acepto usar mi foto o cámara para este análisis.</span>
-        </label>
-        <div class="consent-actions">
-          <button class="button button-secondary" id="cancelConsentButton" type="button">Ahora no</button>
-          <button class="button button-primary" id="acceptConsentButton" type="button" disabled>Continuar</button>
-        </div>
-      </section>
-    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
