@@ -6,7 +6,7 @@ Recomendador de cortes según la forma del rostro con probador virtual como segu
 
 **Sprint 1 completado:** landing responsive, diseño base, consentimiento antes de acceder a fotos/cámara, captura local y spike documental de HairFastGAN. La captura funciona, pero el reconocimiento facial, la clasificación, las recomendaciones y el probador aún no están conectados.
 
-**Sprint 2 en curso:** HU-03 ya detecta landmarks faciales localmente en el navegador con MediaPipe Face Landmarker. TT-03 tiene una estructura y manifiesto de dataset documentados, sin imágenes externas incorporadas. La forma del rostro todavía no se clasifica; corresponde al Sprint 3.
+**Sprint 2 completado:** HU-03 detecta 478 landmarks con MediaPipe en el navegador. TT-03 organiza localmente MUCT: 3.755 muestras de 276 personas, validadas y separadas por sujeto en entrenamiento, validación y evaluación. Las imágenes y el manifiesto local están excluidos de Git por las condiciones de privacidad del dataset; se regeneran con `python scripts/prepare_muct_manifest.py`. La forma del rostro todavía no se clasifica; corresponde al Sprint 3.
 
 ## Tecnologías
 
@@ -47,6 +47,7 @@ frontend/
 ├── package.json / package-lock.json
 └── vite.config.ts
 docs/                            # Arquitectura, datasets y spike de HairFastGAN
+scripts/prepare_muct_manifest.py # Valida MUCT y prepara particiones por sujeto
 ```
 
 ## Privacidad en el prototipo

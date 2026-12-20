@@ -7,13 +7,13 @@
 - **Persistencia prevista:** PostgreSQL solo para metadatos que tengan una finalidad definida. Las fotos no se almacenan por defecto.
 - **Inferencia futura:** proceso separado del servidor web, con GPU para HairFastGAN cuando corresponda.
 
-## Sprint 2 — HU-03 y TT-03 (en curso)
+## Sprint 2 — HU-03 y TT-03 (completado)
 
 - **Landmarks:** MediaPipe Face Landmarker (`@mediapipe/tasks-vision`) se ejecuta en el navegador sobre la foto seleccionada. Se dibujan los puntos detectados en la vista previa; el detector informa ausencia de rostro y permite volver a intentar.
 - **Privacidad y conexión:** la foto no se envía a una API. El navegador descarga el runtime WebAssembly y el modelo preentrenado desde CDN/Google Cloud Storage la primera vez; se requiere conexión para iniciar el detector y esta versión no es totalmente offline. Los pesos no se guardan en el repositorio.
 - **Alcance:** detecta landmarks, pero aún no determina la forma del rostro. Esa clasificación se aborda en HU-04, Sprint 3.
-- **Datos (TT-03):** `docs/datasets/README.md` registra fuentes candidatas, condiciones de licencia pendientes y reglas de organización. `docs/datasets/manifest.csv` es la plantilla para documentar muestras. No se copian fotos de terceros o usuarios al repositorio.
-- **Candidatos de datos:** MUCT para validar landmarks, sujeto a confirmar licencia y acceso; el dataset descrito por Pasupa et al. queda como candidato para HU-04 y requiere revisión de licencia y sesgo.
+- **Datos (TT-03):** MUCT quedó elegido como referencia para evaluación académica local. Se organizaron 3.755 imágenes de 276 sujetos; `scripts/prepare_muct_manifest.py` valida coordenadas/imágenes y crea particiones separadas por sujeto. `data/local/muct/` queda ignorado por Git para respetar las condiciones del dataset.
+- **Uso permitido:** el origen describe uso académico y pide no reproducir fotos públicamente. No se publica ni sube a Git ninguna imagen. El dataset de Pasupa et al. queda como candidato de Sprint 3, con licencia y sesgo pendientes.
 
 ## Flujo de imagen actual
 
